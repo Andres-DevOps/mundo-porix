@@ -50,7 +50,7 @@ export function toProductVisual(product: Product): ProductVisual {
       : (CATEGORY_MEDIA[product.category.name] ?? "#E9DDCF"),
     art: VARIANTS[hash % VARIANTS.length],
     artLines: splitArtLines(product.name),
-    badge: product.imageUrl
+    badge: product.imageUrl || Number(product.price) <= 0
       ? product.brand.name
       : inStock
         ? "Disponible"

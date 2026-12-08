@@ -155,8 +155,13 @@ async function main() {
           });
           categories.set(name, category.id);
         }
-        // Fechas distintas para que el catálogo conserve el orden del CSV.
+        // El catálogo ordena por fecha: se conserva el orden del CSV y los
+        // productos sin foto quedan detrás de todos los que ya existen.
         const now = Date.now();
+        const oldest = await tx.product.aggregate({
+          _min: { createdAt: true },
+        });
+        const last = (oldest._min.createdAt?.getTime() ?? now) - rows.length;
         for (const [i, r] of pending.entries()) {
           const data = {
             name: r.nombre,
@@ -172,7 +177,7 @@ async function main() {
               ...data,
               slug: r.slug,
               isActive: r.isActive,
-              createdAt: new Date(now - i),
+              createdAt: new Date((r.imagen ? now : last) - i),
             },
           });
           await tx.inventory.upsert({

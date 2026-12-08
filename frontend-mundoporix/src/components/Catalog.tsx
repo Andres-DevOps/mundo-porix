@@ -149,7 +149,10 @@ export default function Catalog() {
             <div className="grid grid-cols-2 gap-[10px] md:flex">
               <select
                 value={sort}
-                onChange={(e) => setSort(e.target.value)}
+                onChange={(e) => {
+                  setSort(e.target.value);
+                  setPage(1);
+                }}
                 className="h-[45px] rounded-[12px] border border-line bg-surface px-[13px] text-[0.76rem] text-muted"
               >
                 <option value="destacados">Ordenar: destacados</option>
@@ -168,7 +171,10 @@ export default function Catalog() {
             {categoryPills.map((c) => (
               <button
                 key={c.id}
-                onClick={() => setCategory(c.id)}
+                onClick={() => {
+                  setCategory(c.id);
+                  setPage(1);
+                }}
                 className={`whitespace-nowrap rounded-full border border-line px-[13px] py-[9px] text-[0.72rem] font-bold transition-colors ${
                   category === c.id
                     ? "border-dark bg-dark text-white"
@@ -213,7 +219,10 @@ export default function Catalog() {
                 max={MAX_PRICE_LIMIT}
                 step={500}
                 value={maxPrice}
-                onChange={(e) => setMaxPrice(Number(e.target.value))}
+                onChange={(e) => {
+                  setMaxPrice(Number(e.target.value));
+                  setPage(1);
+                }}
                 className="w-full accent-dark"
               />
               <div className="mt-[5px] flex justify-between text-[0.67rem] text-[#8C7D6F]">
@@ -227,7 +236,10 @@ export default function Catalog() {
               </span>
               <select
                 value={brand}
-                onChange={(e) => setBrand(e.target.value)}
+                onChange={(e) => {
+                  setBrand(e.target.value);
+                  setPage(1);
+                }}
                 className="w-full rounded-[10px] border border-line bg-white px-[11px] py-[9px] text-[0.74rem] text-muted"
               >
                 <option value="all">Todas</option>
