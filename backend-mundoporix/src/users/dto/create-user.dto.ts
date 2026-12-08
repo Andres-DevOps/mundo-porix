@@ -5,6 +5,7 @@ import {
   IsNotEmpty,
   IsOptional,
   IsString,
+  Matches,
   MaxLength,
   MinLength,
 } from 'class-validator';
@@ -26,6 +27,13 @@ export class CreateUserDto {
 
   @IsString({ message: 'La contraseña es requerida' })
   @MinLength(8, { message: 'La contraseña debe tener al menos 8 caracteres' })
+  @MaxLength(72, {
+    message: 'La contraseña no puede exceder 72 caracteres',
+  })
+  @Matches(/(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/, {
+    message:
+      'La contraseña debe incluir al menos una mayúscula, una minúscula y un número',
+  })
   password: string;
 
   @IsOptional()

@@ -11,7 +11,7 @@ export default () => ({
     refreshExpiresIn: process.env.JWT_REFRESH_EXPIRES_IN || '7d',
   },
   throttle: {
-    ttl: parseInt(process.env.THROTTLE_TTL_SECONDS || '60', 10),
+    ttl: parseInt(process.env.THROTTLE_TTL_SECONDS || '60', 10) * 1000,
     limit: parseInt(process.env.THROTTLE_LIMIT || '100', 10),
   },
   reservationExpirationHours: parseInt(

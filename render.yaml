@@ -18,7 +18,8 @@ services:
       - key: API_PREFIX
         value: api/v1
       - key: CORS_ORIGIN
-        value: "*"
+        # Lista de orígenes permitidos separados por coma. NUNCA "*" en producción.
+        value: https://frontend-mundoporix.vercel.app
       - key: DATABASE_URL
         sync: false
       - key: JWT_ACCESS_SECRET

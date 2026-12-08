@@ -51,7 +51,14 @@ La API queda en `http://localhost:3000/api/v1` y la documentación en `http://lo
 | `admin@mundoporix.com` | `Admin123!`| ADMIN |
 | `cliente@mundoporix.com`| `Cliente123!`| CLIENT |
 
-> El seed también crea un catálogo base (categorías, marcas y productos con stock) para probar el flujo de compra del cliente.
+> El seed también crea las categorías y marcas base. Los productos se cargan desde `prisma/data/productos.csv`:
+>
+> ```bash
+> npx tsx prisma/import-productos.ts           # simulación, no escribe nada
+> npx tsx prisma/import-productos.ts --apply   # escribe en DATABASE_URL
+> ```
+>
+> Añade `--mostrar-sin-precio` para publicar también los que no tienen precio ("Precio a consultar").
 
 ## Estructura de módulos
 
