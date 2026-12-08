@@ -43,12 +43,11 @@ export class HttpExceptionFilter implements ExceptionFilter {
         error = bodyObj.error as string | undefined;
       }
     } else if (exception instanceof Error) {
-      message = 'Error interno del servidor';
-      error = exception.message;
       this.logger.error(
-        `${request.method} ${request.url} -> ${exception.message}`,
-        exception.stack,
+        `${request.method} ${request.url} -> ${exception.stack ?? exception.message}`,
       );
+      message = 'Error interno del servidor';
+      error = undefined;
     }
 
     const body: ErrorResponse = {

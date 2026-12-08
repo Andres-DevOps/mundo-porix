@@ -19,6 +19,7 @@ import {
   buildPaginationResult,
   getPaginationParams,
 } from '../common/utils/pagination';
+import { maskPhone } from '../common/utils/mask';
 
 const QuoteStatusEnum = $Enums.QuoteStatus;
 const ReservationStatus = $Enums.ReservationStatus;
@@ -197,7 +198,10 @@ export class QuotesService {
     if (!quote) {
       throw new NotFoundException('Cotización no encontrada');
     }
-    return quote;
+    return {
+      ...quote,
+      customerPhone: maskPhone(quote.customerPhone),
+    };
   }
 
   async findAll(query: QuoteQueryDto) {

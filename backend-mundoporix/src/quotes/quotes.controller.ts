@@ -8,6 +8,7 @@ import {
   Query,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
 import { QuotesService } from './quotes.service';
 import { CreateQuoteDto } from './dto/create-quote.dto';
 import { UpdateQuoteStatusDto } from './dto/update-quote-status.dto';
@@ -24,8 +25,9 @@ export class QuotesController {
   constructor(private readonly quotesService: QuotesService) {}
 
   @Public()
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
   @Post('quotes')
-  @ApiOperation({ summary: 'Generar cotización (público)' })
+  @ApiOperation({ summary: 'Generar cotización (público, limitado)' })
   createPublic(@Body() dto: CreateQuoteDto) {
     return this.quotesService.create(dto);
   }
@@ -63,8 +65,11 @@ export class QuotesController {
   }
 
   @Public()
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @Get('quotes/:quoteNumber')
-  @ApiOperation({ summary: 'Consultar cotización por número' })
+  @ApiOperation({
+    summary: 'Consultar cotización por número (público, limitado)',
+  })
   findByQuoteNumber(@Param('quoteNumber') quoteNumber: string) {
     return this.quotesService.findByQuoteNumber(quoteNumber);
   }

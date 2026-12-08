@@ -1,4 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { maskPhone } from '../../common/utils/mask';
 import {
   NotificationMessage,
   NotificationProvider,
@@ -11,7 +12,9 @@ export class WhatsAppProvider implements NotificationProvider {
   private readonly logger = new Logger(WhatsAppProvider.name);
 
   send(message: NotificationMessage): Promise<void> {
-    this.logger.log(`[whatsapp → ${message.to}] ${message.body}`);
+    this.logger.log(
+      `[whatsapp] notificación de cotización a destinatario ${maskPhone(message.to)} (canal ${message.channel})`,
+    );
     return Promise.resolve();
   }
 }
