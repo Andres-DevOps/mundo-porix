@@ -19,6 +19,7 @@ import {
   buildPaginationResult,
   getPaginationParams,
 } from '../common/utils/pagination';
+import { maskPhone } from '../common/utils/mask';
 
 const QuoteStatusEnum = $Enums.QuoteStatus;
 const ReservationStatus = $Enums.ReservationStatus;
@@ -72,6 +73,12 @@ export class QuotesService {
       if (!productMap.has(id)) {
         throw new BadRequestException(
           'Uno o más productos no existen o están inactivos',
+        );
+      }
+      // Precio 0 = "a consultar": se muestra en el catálogo pero no se cotiza.
+      if (productMap.get(id)!.price.lte(0)) {
+        throw new BadRequestException(
+          'Uno o más productos aún no tienen precio asignado',
         );
       }
     }
@@ -197,7 +204,10 @@ export class QuotesService {
     if (!quote) {
       throw new NotFoundException('Cotización no encontrada');
     }
-    return quote;
+    return {
+      ...quote,
+      customerPhone: maskPhone(quote.customerPhone),
+    };
   }
 
   async findAll(query: QuoteQueryDto) {

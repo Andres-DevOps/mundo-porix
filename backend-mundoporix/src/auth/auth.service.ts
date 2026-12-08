@@ -14,6 +14,9 @@ export interface TokenPair {
   refreshToken: string;
 }
 
+const DUMMY_PASSWORD_HASH =
+  '$2b$10$WFS581MVCA9314dkpc02ru681.l0Kb2qKGjo77K5YT3pqc7OZF5Mu';
+
 @Injectable()
 export class AuthService {
   constructor(
@@ -25,6 +28,7 @@ export class AuthService {
   async login(dto: LoginDto) {
     const user = await this.usersService.findAuthUserByEmail(dto.email);
     if (!user || !user.isActive) {
+      await bcrypt.compare(dto.password, DUMMY_PASSWORD_HASH);
       throw new UnauthorizedException('Credenciales inválidas');
     }
 
@@ -46,22 +50,32 @@ export class AuthService {
   }
 
   async refresh(refreshToken: string) {
-    let payload: JwtPayload;
+    let payload: { sub: string; type?: string };
+    let user: Awaited<ReturnType<typeof this.usersService.findAuthUserById>>;
     try {
-      payload = await this.jwtService.verifyAsync(refreshToken, {
+      payload = await this.jwtService.verifyAsync<{
+        sub: string;
+        type?: string;
+      }>(refreshToken, {
         secret: this.config.getOrThrow<string>('jwt.refreshSecret'),
       });
-    } catch {
-      throw new UnauthorizedException('Refresh token inválido o expirado');
-    }
+      if (!payload.sub || payload.type !== 'refresh') {
+        throw new UnauthorizedException('Refresh token inválido o expirado');
+      }
 
-    const user = await this.usersService.findAuthUserById(payload.sub);
-    if (!user || !user.isActive) {
-      throw new UnauthorizedException('Usuario no encontrado');
-    }
+      user = await this.usersService.findAuthUserById(payload.sub);
+      if (!user || !user.isActive) {
+        throw new UnauthorizedException('Refresh token inválido o expirado');
+      }
 
-    const currentHash = hashToken(refreshToken);
-    if (!user.refreshToken || user.refreshToken !== currentHash) {
+      const currentHash = hashToken(refreshToken);
+      if (!user.refreshToken || user.refreshToken !== currentHash) {
+        throw new UnauthorizedException('Refresh token inválido o expirado');
+      }
+    } catch (error) {
+      if (error instanceof UnauthorizedException) {
+        throw error;
+      }
       throw new UnauthorizedException('Refresh token inválido o expirado');
     }
 

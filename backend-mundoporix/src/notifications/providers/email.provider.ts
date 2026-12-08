@@ -1,4 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { maskPhone } from '../../common/utils/mask';
 import {
   NotificationMessage,
   NotificationProvider,
@@ -12,7 +13,7 @@ export class EmailProvider implements NotificationProvider {
 
   send(message: NotificationMessage): Promise<void> {
     this.logger.log(
-      `[email → ${message.to}] ${message.subject} — ${message.body}`,
+      `[email] notificación de cotización a destinatario ${maskPhone(message.to)} (canal ${message.channel})`,
     );
     return Promise.resolve();
   }
