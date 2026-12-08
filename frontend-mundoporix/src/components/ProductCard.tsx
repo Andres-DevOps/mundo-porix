@@ -11,12 +11,14 @@ export default function ProductCard({ product }: { product: Product }) {
   const [qty, setQty] = useState(1);
   const visual = toProductVisual(product);
   const price = Number(product.price);
+  const hasPrice = price > 0;
+  const canAdd = hasPrice && visual.inStock;
 
   const decrement = () => setQty((q) => Math.max(1, q - 1));
   const increment = () => setQty((q) => q + 1);
 
   const addToQuote = () => {
-    if (!visual.inStock) return;
+    if (!canAdd) return;
     addItem(product.id, product.name, price, qty);
     setQty(1);
   };
@@ -28,7 +30,7 @@ export default function ProductCard({ product }: { product: Product }) {
         style={{ background: visual.media }}
       >
         <span
-          className={`absolute left-[9px] top-[9px] rounded-full px-2 py-1 text-[0.61rem] font-extrabold ${
+          className={`absolute left-[9px] top-[9px] z-10 rounded-full px-2 py-1 text-[0.61rem] font-extrabold ${
             !visual.inStock
               ? "bg-[#ECE1D8] text-muted"
               : "border border-[rgba(107,77,57,0.08)] bg-[#F6EFE4] text-dark"
@@ -41,7 +43,7 @@ export default function ProductCard({ product }: { product: Product }) {
           <img
             src={product.imageUrl}
             alt={product.name}
-            className="h-full w-full object-cover"
+            className="absolute inset-0 h-full w-full object-contain p-2"
           />
         ) : (
           <div
@@ -74,7 +76,9 @@ export default function ProductCard({ product }: { product: Product }) {
           {product.name}
         </h3>
         <p className="min-h-[19px] text-[0.68rem] text-muted">
-          {visual.inStock
+          {!hasPrice
+            ? product.category.name
+            : visual.inStock
             ? `${product.category.name} · ${product.availableQuantity} disponibles`
             : "Sin stock disponible"}
         </p>
@@ -99,15 +103,19 @@ export default function ProductCard({ product }: { product: Product }) {
             </button>
           </div>
           <div className="mt-[9px] flex items-center justify-between gap-[9px]">
-            <b className="text-base font-extrabold text-dark">
-              {moneyStr(product.price)}
+            <b
+              className={`font-extrabold text-dark ${
+                hasPrice ? "text-base" : "text-[0.74rem]"
+              }`}
+            >
+              {hasPrice ? moneyStr(product.price) : "Precio a consultar"}
             </b>
             <button
               onClick={addToQuote}
-              disabled={!visual.inStock}
+              disabled={!canAdd}
               className="rounded-[9px] border border-line bg-white px-[10px] py-2 text-[0.69rem] font-extrabold text-dark transition-colors hover:bg-dark hover:text-white disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-white"
             >
-              {visual.inStock ? "Añadir" : "Sin stock"}
+              {!hasPrice || visual.inStock ? "Añadir" : "Sin stock"}
             </button>
           </div>
         </div>

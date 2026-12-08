@@ -75,6 +75,12 @@ export class QuotesService {
           'Uno o más productos no existen o están inactivos',
         );
       }
+      // Precio 0 = "a consultar": se muestra en el catálogo pero no se cotiza.
+      if (productMap.get(id)!.price.lte(0)) {
+        throw new BadRequestException(
+          'Uno o más productos aún no tienen precio asignado',
+        );
+      }
     }
 
     const calculatedItems = dto.items.map((item) => {

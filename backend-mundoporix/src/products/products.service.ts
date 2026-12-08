@@ -126,7 +126,8 @@ export class ProductsService {
       this.prisma.product.findMany({
         where,
         include: productInclude,
-        orderBy: { [sortBy]: sortOrder },
+        // id como desempate: sin él, filas con igual precio/fecha saltan de página.
+        orderBy: [{ [sortBy]: sortOrder }, { id: 'asc' }],
         skip,
         take: limit,
       }),

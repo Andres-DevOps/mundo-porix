@@ -46,7 +46,7 @@ export function toProductVisual(product: Product): ProductVisual {
   const inStock = product.availableQuantity > 0;
   return {
     media: product.imageUrl
-      ? "#E9DDCF"
+      ? "#FFFFFF"
       : (CATEGORY_MEDIA[product.category.name] ?? "#E9DDCF"),
     art: VARIANTS[hash % VARIANTS.length],
     artLines: splitArtLines(product.name),
